@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>استثمارتك برو+ | منصة تداول احترافية</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Lightweight Charts -->
+    <script src="https://unpkg.com/lightweight-charts@4.0.1/dist/lightweight-charts.standalone.production.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- AOS animation -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <!-- الملفات الخاصة -->
+    <link rel="stylesheet" href="style.css">
+    <meta name="google-site-verification" content="O-h2T-FFxT_X-9R8CvJxT-oaQ8RHEzqtJWdbLHE1cGc" />
+</head>
+<body class="antialiased">
+
+    <!-- شريط الأسعار العلوي -->
+    <div class="ticker-tape fixed top-0 left-0 w-full z-50 text-gray-300 text-sm">
+        <div class="inline-block animate-marquee" id="ticker"></div>
+    </div>
+
+    <!-- شريط التنقل -->
+    <nav class="fixed top-[38px] w-full z-40 bg-[#0d1117]/95 backdrop-blur-md border-b border-gray-800/60 py-2">
+        <div class="container mx-auto px-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-800 rounded-2xl flex items-center justify-center shadow-lg">
+                    <i class="fas fa-chart-pie text-white text-xl"></i>
+                </div>
+                <span class="text-2xl font-bold text-white hidden sm:block">استثمار<span class="text-blue-500">تك</span></span>
+                <span class="demo-badge hidden sm:block"><i class="fas fa-sync-alt ml-1"></i> بيانات حقيقية</span>
+            </div>
+            <div class="hidden lg:flex items-center gap-6 text-gray-300">
+                <a href="#" class="hover:text-white transition border-b-2 border-transparent hover:border-blue-500 pb-1">لوحة المعلومات</a>
+                <a href="#" class="hover:text-white transition border-b-2 border-transparent hover:border-blue-500 pb-1">الأسواق</a>
+                <a href="#" class="hover:text-white transition border-b-2 border-transparent hover:border-blue-500 pb-1">التداول</a>
+                <a href="#" class="hover:text-white transition border-b-2 border-transparent hover:border-blue-500 pb-1">المحفظة</a>
+                <a href="#" class="hover:text-white transition border-b-2 border-transparent hover:border-blue-500 pb-1">الأوامر</a>
+                <a href="#" class="hover:text-white transition border-b-2 border-transparent hover:border-blue-500 pb-1">التحليل</a>
+            </div>
+            <div class="flex items-center gap-2">
+                <button class="relative p-2 text-gray-400 hover:text-white" onclick="showNotification('🔔 لا توجد إشعارات جديدة')">
+                    <i class="fas fa-bell text-xl"></i>
+                    <span class="absolute top-0 right-0 w-2 h-2 bg-red-500 rounded-full"></span>
+                </button>
+                <div class="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 px-4 py-2 rounded-xl cursor-pointer relative" id="userMenuBtn">
+                    <img id="userAvatar" src="https://i.pravatar.cc/40?u=default" alt="avatar" class="avatar avatar-small">
+                    <span class="text-sm" id="usernameDisplay">مناهل عبدالله</span>
+                    <i class="fas fa-chevron-down text-xs"></i>
+                    <div id="userDropdown" class="absolute top-full left-0 mt-2 w-64 bg-gray-800 rounded-xl shadow-lg border border-gray-700 hidden overflow-hidden">
+                        <div class="p-4 border-b border-gray-700 flex items-center gap-3">
+                            <img id="dropdownAvatar" src="https://i.pravatar.cc/40?u=default" class="avatar">
+                            <div>
+                                <div class="font-bold" id="dropdownUsername">مناهل عبدالله</div>
+                                <div class="text-xs text-gray-400">عرض الملف الشخصي</div>
+                            </div>
+                        </div>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="editUsername(); return false;"><i class="fas fa-user-edit ml-2"></i>تعديل الاسم</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="editAvatar(); return false;"><i class="fas fa-camera ml-2"></i>تغيير الصورة</a>
+                        <div class="border-t border-gray-700 my-1"></div>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="themesAction(); return false;"><i class="fas fa-palette text-blue-400 ml-2"></i>الثيمات</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="backupAction(); return false;"><i class="fas fa-database text-green-400 ml-2"></i>النسخة الاحتياطية</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="journalAction(); return false;"><i class="fas fa-book text-yellow-400 ml-2"></i>دفتر اليومية</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="openWithdrawModal(); return false;"><i class="fas fa-arrow-down text-green-400 ml-2"></i>سحب الرصيد</a>
+                        <div class="border-t border-gray-700 my-1"></div>
+                        <div class="px-4 py-2 text-sm text-gray-400">تبديل الحساب</div>
+                        <div id="userSwitchList" class="max-h-40 overflow-y-auto"></div>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="addNewUser(); return false;"><i class="fas fa-plus ml-2"></i>إضافة مستخدم جديد</a>
+                        <div class="border-t border-gray-700 my-1"></div>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="show2FADialog(); return false;"><i class="fas fa-shield-alt ml-2"></i>إعدادات الأمان</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="editBalance(); return false;"><i class="fas fa-wallet ml-2"></i>تعديل رصيد المحفظة</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="editProfitCalculator(); return false;"><i class="fas fa-calculator text-indigo-400 ml-2"></i>تعديل حاسبة الأرباح</a>
+                        <a href="#" class="block px-4 py-2 hover:bg-gray-700" onclick="logout(); return false;"><i class="fas fa-sign-out-alt ml-2"></i>تسجيل خروج</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="h-[100px]"></div>
+
+    <main class="container mx-auto px-4 pb-10">
+        <!-- بطاقات الأداء السريع -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8" data-aos="fade-up">
+            <div class="card-glass p-5">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 text-sm">إجمالي المحفظة</p>
+                        <p class="text-2xl font-bold text-white mt-1" id="totalBalance">$124,560.00</p>
+                        <p class="text-xs text-green-400 mt-1" id="totalChange"><i class="fas fa-arrow-up ml-1"></i> +2.5% (24h)</p>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-500/20 rounded-full flex items-center justify-center"><i class="fas fa-wallet text-2xl text-blue-400"></i></div>
+                </div>
+            </div>
+            <div class="card-glass p-5">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 text-sm">رأس المال المتاح</p>
+                        <p class="text-2xl font-bold text-white mt-1" id="availableBalance">$78,230.00</p>
+                        <p class="text-xs text-gray-400 mt-1" id="investedAmount">$46,330 مستثمر</p>
+                    </div>
+                    <div class="w-12 h-12 bg-green-500/20 rounded-full flex items-center justify-center"><i class="fas fa-coins text-2xl text-green-400"></i></div>
+                </div>
+            </div>
+            <div class="card-glass p-5">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 text-sm">المراكز المفتوحة</p>
+                        <p class="text-2xl font-bold text-white mt-1" id="openPositions">7 <span class="text-sm text-gray-400 mr-2">5 × 2</span></p>
+                        <p class="text-xs text-green-400 mt-1" id="positionsRatio">4 مربحة / 3 خاسرة</p>
+                    </div>
+                    <div class="w-12 h-12 bg-yellow-500/20 rounded-full flex items-center justify-center"><i class="fas fa-chart-bar text-2xl text-yellow-400"></i></div>
+                </div>
+            </div>
+            <div class="card-glass p-5">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-gray-400 text-sm">أرباح/خسائر اليوم</p>
+                        <p class="text-2xl font-bold text-green-400 mt-1" id="dailyPL">+$1,240.50</p>
+                        <p class="text-xs text-gray-400 mt-1" id="dailyReturn">عائد 2.1%</p>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-500/20 rounded-full flex items-center justify-center"><i class="fas fa-chart-line text-2xl text-purple-400"></i></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الرسم البياني + دفتر الأوامر -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="lg:col-span-2 card-glass p-5" data-aos="fade-left">
+                <div class="flex flex-wrap justify-between items-center mb-4">
+                    <div class="flex items-center gap-4">
+                        <h2 class="text-xl font-bold text-white">
+                            <i class="fas fa-chart-line text-blue-500 ml-2"></i>
+                            <span id="chartSymbol">BTC/USD</span> - <span id="chartTimeframe">1h</span>
+                        </h2>
+                        <div class="flex gap-1 bg-gray-800 p-1 rounded-xl" id="timeframeTabs">
+                            <button class="tab text-xs px-3 py-1" data-tf="5m">5m</button>
+                            <button class="tab text-xs px-3 py-1 active" data-tf="1h">1h</button>
+                            <button class="tab text-xs px-3 py-1" data-tf="4h">4h</button>
+                            <button class="tab text-xs px-3 py-1" data-tf="1d">1d</button>
+                            <button class="tab text-xs px-3 py-1" data-tf="1w">1w</button>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 mt-2 sm:mt-0">
+                        <span class="text-sm text-gray-400"><i class="fas fa-circle text-green-500 ml-1"></i> <span id="currentPrice">جاري التحميل...</span></span>
+                        <span class="text-sm text-gray-400"><i class="fas fa-arrow-up text-green-500 ml-1"></i> <span id="highPrice">-</span></span>
+                        <span class="text-sm text-gray-400"><i class="fas fa-arrow-down text-red-500 ml-1"></i> <span id="lowPrice">-</span></span>
+                    </div>
+                </div>
+                <div id="tv_chart" class="w-full" style="height:400px;"></div>
+                <div class="flex flex-wrap gap-3 mt-3 text-xs text-gray-400">
+                    <span class="cursor-pointer hover:text-white" onclick="showNotification('أداة الرسم')"><i class="fas fa-pen ml-1"></i>رسم</span>
+                    <span class="cursor-pointer hover:text-white" onclick="showNotification('المؤشرات')"><i class="fas fa-chart-line ml-1"></i>مؤشرات</span>
+                    <span class="cursor-pointer hover:text-white" onclick="showNotification('إعدادات الرسم البياني')"><i class="fas fa-cog ml-1"></i>إعدادات</span>
+                    <span class="cursor-pointer hover:text-white" onclick="showNotification('تكبير')"><i class="fas fa-expand ml-1"></i>تكبير</span>
+                </div>
+            </div>
+            <div class="card-glass p-5" data-aos="fade-right">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i class="fas fa-book-open text-orange-500"></i> دفتر الأوامر (<span id="orderBookSymbol">BTC/USD</span>)</h2>
+                <div class="grid grid-cols-3 gap-2 text-xs text-gray-400 mb-2 pb-2 border-b border-gray-700">
+                    <span>السعر</span><span>الكمية</span><span>الإجمالي</span>
+                </div>
+                <div id="orderBookSells" class="space-y-1 mb-3"></div>
+                <div class="grid grid-cols-3 gap-2 text-sm font-bold text-white bg-blue-600/20 p-2 rounded-lg" id="orderBookMid">
+                    <span>جاري التحميل...</span><span>-</span><span>-</span>
+                </div>
+                <div id="orderBookBuys" class="space-y-1 mt-3"></div>
+                <div class="mt-4 pt-3 border-t border-gray-700">
+                    <h3 class="text-sm font-semibold text-gray-300 mb-2">آخر الصفقات</h3>
+                    <div id="recentTrades" class="space-y-2 text-xs"></div>
+                </div>
+            </div>
+        </div>
+        <!-- لوحة الأرباح (مضمّنة ضمن نفس الصفحة) -->
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h1><i class="fas fa-chart-pie"></i> لوحة الأرباح</h1>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div class="date-badge"><i class="far fa-calendar-alt"></i> 20 أبريل 2026</div>
+                    <button class="message-btn" id="toggleMailBtn"><i class="fas fa-envelope"></i> البريد <span class="badge-unread" id="mailBadge" style="display:none;">0</span></button>
+                    <button class="add-investor-btn" id="addInvestorBtn"><i class="fas fa-user-plus"></i><span>إضافة مستثمر</span></button>
+                    <button class="delete-investor-btn" id="deleteInvestorBtn" title="حذف المشترك"><i class="fas fa-user-minus"></i><span>حذف مشترك</span></button>
+                    <button class="theme-toggle" id="themeToggle"><i class="fas fa-moon"></i><span>المظهر الداكن</span></button>
+                </div>
+            </div>
+
+            <!-- قسم البريد المضمّن -->
+            <div class="mail-inline-section" id="mailInlineSection">
+                <div class="mail-inline-header">
+                    <h2><i class="fas fa-envelope-open-text"></i> البريد الإلكتروني</h2>
+                    <button class="close-mail-btn" id="closeMailBtn"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="mail-layout">
+                    <div class="mail-sidebar">
+                        <button class="active" data-folder="inbox"><i class="fas fa-inbox"></i> الوارد <span class="sidebar-count" id="inboxCount">0</span></button>
+                        <button data-folder="sent"><i class="fas fa-paper-plane"></i> الصادر <span class="sidebar-count" id="sentCount">0</span></button>
+                        <button data-folder="drafts"><i class="fas fa-file-alt"></i> المسودات <span class="sidebar-count" id="draftsCount">0</span></button>
+                        <button data-folder="trash"><i class="fas fa-trash-alt"></i> المهملات <span class="sidebar-count" id="trashCount">0</span></button>
+                        <button data-folder="starred"><i class="fas fa-star"></i> المميّزة</button>
+                        <button id="composeNewBtn" style="margin-top:12px;"><i class="fas fa-pen"></i> رسالة جديدة</button>
+                    </div>
+                    <div class="mail-list-pane" id="mailListPane"></div>
+                    <div class="mail-view-pane" id="mailViewPane">
+                        <div class="mail-view-placeholder"><i class="fas fa-envelope"></i><p>اختر رسالة من القائمة</p></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الإحصائيات -->
+            <div class="stats-grid">
+                <div class="card">
+                        <div class="profit-header">
+                            <h3><i class="fas fa-wallet"></i> إجمالي الأرباح</h3>
+                            <span class="trend-badge" id="profitPercent"><i class="fas fa-arrow-up"></i> +12%</span>
+                        </div>
+                        <div class="profit-grid">
+                            <div class="profit-card total">
+                                <div class="profit-title">إجمالي الأرباح</div>
+                                <div class="profit-values">
+                                    <div class="profit-line"><span class="profit-currency-label">السعودي:</span> <span id="totalSaudi">٠ ر.س</span></div>
+                                    <div class="profit-line"><span class="profit-currency-label">دولار:</span> <span id="totalUSD">$156,975</span></div>
+                                </div>
+                            </div>
+                            <div class="profit-card withdraw">
+                                <div class="profit-title">قابلة للسحب</div>
+                                <div class="profit-values">
+                                    <div class="profit-line"><span class="profit-currency-label">السعودي:</span> <span id="withdrawSaudi">٠ ر.س</span></div>
+                                    <div class="profit-line"><span class="profit-currency-label">دولار:</span> <span id="withdrawUSD">$0</span></div>
+                                </div>
+                            </div>
+                            <div class="profit-card pending">
+                                <div class="profit-title">قيد الانتظار</div>
+                                <div class="profit-values">
+                                    <div class="profit-line"><span class="profit-currency-label">السعودي:</span> <span id="pendingSaudi">٠ ر.س</span></div>
+                                    <div class="profit-line"><span class="profit-currency-label">دولار:</span> <span id="pendingUSD">$0</span></div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </div>
+
+            <!-- قسم العمليات -->
+            <div class="search-section">
+                <div class="search-header">
+                    <i class="fas fa-search-dollar"></i>
+                    <div><h2>الاستعلام عن العمليات</h2><p>أدخل الآيبان أو اضغط على اسم المشترك للتفاصيل</p></div>
+                </div>
+                <div class="input-wrapper">
+                    <input type="text" id="ibanInput" placeholder="مثال: SA601 8522 4054 6235 886">
+                    <button class="btn-search" id="searchBtn"><i class="fas fa-filter"></i> استعلام</button>
+                    <button class="btn-clear" id="clearBtn"><i class="fas fa-redo-alt"></i> إظهار الكل</button>
+                    <button class="btn-recompute" id="recomputeBtn"><i class="fas fa-sync"></i> إعادة حساب</button>
+                </div>
+                <div class="table-wrapper">
+                    <table id="transactionTable">
+                        <thead><tr><th>المشترك</th><th>نوع العملية</th><th>المبلغ</th><th>التاريخ</th><th>الحالة</th></tr></thead>
+                        <tbody id="tableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- تفاصيل المشترك -->
+            <div class="subscriber-details-panel" id="subscriberDetailsPanel">
+                <div class="panel-header">
+                    <i class="fas fa-user-circle"></i>
+                    <h2 id="panelName">اسم المشترك</h2>
+                </div>
+                <div id="panelContent"></div>
+            </div>
+
+            <div class="footer-note"><i class="far fa-clock"></i> آخر تحديث: 20 أبريل 2026 · جميع الحقوق محفوظة</div>
+        </div>
+
+        <!-- مودال إضافة مستثمر -->
+        <div class="modal-overlay" id="addInvestorModal">
+            <div class="modal-card">
+                <button class="modal-close" id="closeModalBtn"><i class="fas fa-times"></i></button>
+                <div class="modal-header"><i class="fas fa-user-plus"></i><h3>إضافة مستثمر جديد</h3></div>
+                <form id="addInvestorForm">
+                    <div class="form-group"><label>الاسم المختصر</label><input type="text" id="investorShortName" placeholder="مثال: فهد بن خالد" required></div>
+                    <div class="form-group"><label>الاسم الكامل</label><input type="text" id="investorFullName" required></div>
+                    <div class="form-group"><label>الآيبان</label><input type="text" id="investorIban" placeholder="SA94..." required dir="ltr"></div>
+                    <div class="form-group"><label>تاريخ الانضمام</label><input type="date" id="investorJoinDate" value="2026-04-20" required></div>
+                    <div class="form-group"><label>مبلغ الاشترك </label><input type="text" id="investorProfit" value="0 ر.س"></div>
+                    <div class="form-group"><label>أرباح قابلة للسحب</label><input type="text" id="investorWithdrawable" value="0 ر.س"></div>
+                    <div class="form-group"><label>الحالة</label><select id="investorStatus"><option value="نشط" selected>نشط</option><option value="قيد المراجعة">قيد المراجعة</option></select></div>
+                    <div class="form-group"><label>رسوم التنشيط (للحسابات قيد المراجعة)</label><input type="text" id="investorPendingFee" placeholder="مثال: 4,500 ر.س" value="4,500 ر.س"></div>
+                    <div class="form-group"><label>البريد الإلكتروني</label><input type="email" id="investorEmail"></div>
+                    <div class="form-group"><label>رقم الجوال</label><input type="tel" id="investorPhone"></div>
+                    <div class="form-group"><label>نوع الحساب</label><select id="investorAccountType"><option value="برونزي">برونزي</option><option value="فضي">فضي</option><option value="ذهبي" selected>ذهبي</option><option value="بلاتيني">بلاتيني</option></select></div>
+                    <button type="submit" class="btn-submit">حفظ المستثمر</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- مودال كتابة رسالة -->
+        <div class="modal-overlay" id="composeModal">
+            <div class="modal-card">
+                <button class="modal-close" id="closeComposeBtn"><i class="fas fa-times"></i></button>
+                <div class="modal-header"><i class="fas fa-pen"></i><h3 id="composeModalTitle">رسالة جديدة</h3></div>
+                <form id="composeForm" class="compose-form">
+                    <div class="form-group"><label>إلى (المستثمر)</label><select id="msgRecipient" required></select></div>
+                    <div class="form-group"><label>الموضوع</label><input type="text" id="msgSubject" required></div>
+                    <div class="form-group"><label>نص الرسالة</label><textarea id="msgBody" rows="5" required></textarea></div>
+                    <button type="submit" class="btn-submit">إرسال الرسالة</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- مودال التنبيهات -->
+        <div id="customAlertModal" class="custom-alert-modal">
+            <div class="custom-alert-box">
+                <i class="fas fa-exchange-alt"></i>
+                <p id="alertMessage">فشل في التحويل بسبب عدم دفع الرسوم. المبلغ المتبقي عليك.</p>
+                <button id="alertOkBtn">موافق</button>
+            </div>
+        </div>
+
+        <!-- قسم التداول والمحفظة -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <div class="card-glass p-5" data-aos="zoom-in">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i class="fas fa-exchange-alt text-green-500"></i> تنفيذ صفقة</h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-400 text-sm mb-1">الزوج</label>
+                        <select id="tradeSymbol" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-white focus:border-blue-500">
+                            <option value="BTC/USD">BTC/USD (بيتكوين)</option>
+                            <option value="ETH/USD">ETH/USD (إيثريوم)</option>
+                            <option value="BNB/USD">BNB/USD (بي إن بي)</option>
+                            <option value="SOL/USD">SOL/USD (سولانا)</option>
+                            <option value="XRP/USD">XRP/USD (ريبل)</option>
+                            <option value="ADA/USD">ADA/USD (كاردانو)</option>
+                            <option value="DOGE/USD">DOGE/USD (دوجكوين)</option>
+                            <option value="DOT/USD">DOT/USD (بولكادوت)</option>
+                            <option value="MATIC/USD">MATIC/USD (بوليجون)</option>
+                            <option value="LINK/USD">LINK/USD (تشين لينك)</option>
+                            <option value="UNI/USD">UNI/USD (يوني سواب)</option>
+                            <option value="AVAX/USD">AVAX/USD (أفالانش)</option>
+                            <option value="AAPL/USD">AAPL/USD (أبل)</option>
+                            <option value="TSLA/USD">TSLA/USD (تسلا)</option>
+                            <option value="GOOGL/USD">GOOGL/USD (جوجل)</option>
+                            <option value="MSFT/USD">MSFT/USD (مايكروسوفت)</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">نوع الأمر</label>
+                            <select id="orderType" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-white">
+                                <option value="market">سوقي</option>
+                                <option value="limit">محدد</option>
+                                <option value="stop">وقف</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">الاتجاه</label>
+                            <select id="orderSide" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-white">
+                                <option value="buy" class="text-green-500">شراء</option>
+                                <option value="sell" class="text-red-500">بيع</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 text-sm mb-1">الكمية</label>
+                        <input type="number" id="orderAmount" value="0.001" step="0.001" min="0.001" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-white">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3" id="limitStopFields">
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">السعر المحدد</label>
+                            <input type="number" id="limitPrice" placeholder="السعر" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-white">
+                        </div>
+                        <div>
+                            <label class="block text-gray-400 text-sm mb-1">وقف الخسارة</label>
+                            <input type="number" id="stopLoss" placeholder="وقف" class="w-full bg-gray-800 border border-gray-700 rounded-xl p-3 text-white">
+                        </div>
+                    </div>
+                    <div class="flex gap-3 pt-2">
+                        <button class="flex-1 btn-primary py-3 flex items-center justify-center gap-2" onclick="executeTrade('buy')"><i class="fas fa-arrow-up"></i> شراء</button>
+                        <button class="flex-1 bg-gradient-to-r from-red-600 to-red-700 text-white rounded-xl py-3 flex items-center justify-center gap-2 hover:from-red-700" onclick="executeTrade('sell')"><i class="fas fa-arrow-down"></i> بيع</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-glass p-5" data-aos="zoom-in" data-aos-delay="100">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i class="fas fa-wallet text-purple-500"></i> محفظتي</h2>
+                <div id="portfolioItems" class="space-y-3 max-h-80 overflow-y-auto pr-2"></div>
+                <div class="mt-4 bg-gray-800/50 p-4 rounded-xl">
+                    <div class="flex justify-between text-sm"><span>إجمالي المحفظة:</span><span class="font-bold" id="totalPortfolioValue">$50,000</span></div>
+                    <div class="flex justify-between text-sm mt-1"><span>الرصيد المتاح:</span><span class="font-bold text-green-400" id="availableCash">$24,658</span></div>
+                    <div class="w-full bg-gray-700 h-2 rounded-full mt-3 overflow-hidden">
+                        <div class="bg-gradient-to-l from-blue-600 to-purple-600 h-2 rounded-full" id="investmentBar" style="width:68%"></div>
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2" id="investmentPercent">نسبة الاستثمار 68%</p>
+                </div>
+            </div>
+
+            <div class="card-glass p-5" data-aos="zoom-in" data-aos-delay="200">
+                <div class="flex justify-between items-center mb-3">
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2"><i class="fas fa-clock text-yellow-500"></i> أوامر مفتوحة</h2>
+                    <span class="bg-blue-600 text-white text-xs px-3 py-1 rounded-full" id="openOrdersCount">3 أوامر</span>
+                </div>
+                <div id="openOrdersList" class="space-y-3 mb-5"></div>
+                <h2 class="text-xl font-bold text-white mb-3 flex items-center gap-2"><i class="fas fa-newspaper text-blue-400"></i> آخر الأخبار</h2>
+                <div id="newsList" class="space-y-2 max-h-32 overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <!-- جدول جميع الأصول -->
+        <div class="card-glass p-5 mb-8" data-aos="fade-up">
+            <div class="flex flex-wrap justify-between items-center mb-5">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2"><i class="fas fa-table text-blue-500"></i> جميع الأصول القابلة للتداول</h2>
+                <div class="flex gap-3">
+                    <input type="text" id="assetSearch" placeholder="بحث..." class="bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white">
+                    <select id="assetFilter" class="bg-gray-800 border border-gray-700 rounded-xl px-4 py-2 text-sm text-white">
+                        <option value="all">كل الفئات</option>
+                        <option value="crypto">عملات رقمية</option>
+                        <option value="stock">أسهم</option>
+                    </select>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="table-pro" id="assetsTable">
+                    <thead>
+                        <tr><th>الأصل</th><th>السعر</th><th>تغيير 24h</th><th>أعلى 24h</th><th>أدنى 24h</th><th>حجم التداول</th><th>الإجراء</th></tr>
+                    </thead>
+                    <tbody id="assetsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- أدوات التحليل -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="card-glass p-5" data-aos="fade-left">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i class="fas fa-chart-pie text-pink-500"></i> تحليل المحفظة</h2>
+                <div style="height:200px;"><canvas id="portfolioChart"></canvas></div>
+                <div class="flex justify-center gap-4 mt-3 text-xs" id="portfolioLegend"></div>
+            </div>
+            <div class="card-glass p-5" data-aos="fade-right">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2"><i class="fas fa-calculator text-indigo-400"></i> حاسبة الأرباح</h2>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-sm"><span>الاستثمار:</span><span id="calcInvestment">$10,000</span></div>
+                    <div class="flex justify-between text-sm"><span>سعر الدخول:</span><span id="calcEntry">$43,200</span></div>
+                    <div class="flex justify-between text-sm"><span>سعر الخروج:</span><span id="calcExit">$44,500</span></div>
+                    <div class="flex justify-between text-sm"><span>الكمية:</span><span id="calcAmount">0.231 BTC</span></div>
+                    <div class="border-t border-gray-700 my-2"></div>
+                    <div class="flex justify-between font-bold text-green-400" id="calcProfit"><span>الربح المقدر:</span><span>+$301.30 (3.01%)</span></div>
+                </div>
+                <button class="w-full btn-primary mt-4" onclick="showNotification('تم تحديث الحاسبة')">تحديث</button>
+            </div>
+        </div>
+    </main>
+
+
+    <!-- Toast -->
+    <div id="toast" class="toast flex items-center gap-3">
+        <i class="fas fa-info-circle text-blue-400 text-xl"></i>
+        <span id="toastMessage">تم تنفيذ الأمر بنجاح</span>
+    </div>
+
+    <!-- مودال إضافة مستخدم -->
+    <div id="userModal" class="fixed inset-0 bg-black/80 hidden items-center justify-center z-[100]">
+        <div class="bg-gray-800 p-6 rounded-2xl w-96">
+            <h3 class="text-xl font-bold mb-4">إضافة مستخدم جديد</h3>
+            <input type="text" id="newUserName" placeholder="الاسم" class="w-full bg-gray-700 border border-gray-600 rounded-xl p-3 text-white mb-4">
+            <label class="block text-gray-400 mb-2">الصورة الشخصية (اختياري)</label>
+            <input type="file" id="newUserAvatar" accept="image/*" class="w-full bg-gray-700 border border-gray-600 rounded-xl p-2 text-white mb-4">
+            <div class="flex gap-3">
+                <button class="flex-1 btn-primary" onclick="createNewUser()">إضافة</button>
+                <button class="flex-1 bg-gray-600 rounded-xl py-2" onclick="closeUserModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال دفتر اليومية -->
+    <div id="journalModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-2xl font-bold"><i class="fas fa-book-open text-yellow-400 ml-2"></i>دفتر اليومية - الأسعار اليومية</h3>
+                <button onclick="closeJournalModal()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-700">
+                        <tr><th class="p-2">الأصل</th><th class="p-2">الافتتاح</th><th class="p-2">أعلى سعر</th><th class="p-2">أدنى سعر</th><th class="p-2">الإغلاق</th><th class="p-2">التغيير</th></tr>
+                    </thead>
+                    <tbody id="journalTableBody" class="text-center"></tbody>
+                </table>
+            </div>
+            <div class="mt-4 text-left">
+                <button class="btn-primary px-4 py-2" onclick="refreshJournal()">تحديث البيانات</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال سحب الرصيد -->
+    <div id="withdrawModal" class="modal">
+        <div class="withdraw-modal" style="position: relative;">
+            <button class="close-withdraw-modal" onclick="closeWithdrawModal()">✖</button>
+            <div class="header"><i class="fa-solid fa-wallet"></i> المحفظة المجمعة للمشتركين</div>
+            <div class="card"><div class="label"><i class="fa-solid fa-user"></i> المستفيد المعتمد</div><input class="input" value="صبي عبد الحي"></div>
+            <div class="card"><div class="label"><i class="fa-solid fa-link"></i> وجهة التحويل (IBAN / Wallet)</div><input class="input" value="0x4edeca1d16773344b21317..."></div>
+            <div class="card"><div class="label"><i class="fa-solid fa-coins"></i> إجمالي رأس المال الاستثماري</div><input class="input" value="$4,000.00"></div>
+            <div class="card"><div class="label"><i class="fa-solid fa-chart-line"></i> صافي الأرباح القابلة للسحب</div><input class="input green" value="$58,137.00"></div>
+            <div class="card"><div class="label"><i class="fa-solid fa-percent"></i> رسوم التحرير الضريبية</div><input class="input yellow" value="BNB 7.00"></div>
+            <button id="withdrawBtn" class="btn-success"><i class="fa-solid fa-arrow-down"></i> سحب الأرباح</button>
+            <div id="withdrawMsgBox" class="message"><span id="withdrawMsgText"></span><button id="withdrawMsgClose" class="msg-close">×</button></div>
+            <div id="withdrawHistoryOverlay" class="history-overlay"></div>
+            <aside id="withdrawHistoryPanel" class="history-panel">
+                <div class="panel-header"><div><div class="panel-title">سجل العمليات</div><div class="sub muted">آخر الأحداث</div></div><div class="panel-actions"><button id="withdrawHistoryCloseBtn" class="close-panel">×</button></div></div>
+                <div class="list-wrap"><ul id="withdrawHistoryList" class="history"></ul><div id="withdrawHistoryEmpty" class="empty">لا يوجد سجلات بعد.</div></div>
+            </aside>
+            <div class="footer" id="withdrawOpenHistoryBtn"><i class="fa-solid fa-clock-rotate-central"></i><span>سجل العمليات الأخيرة</span></div>
+        </div>
+    </div>
+
+    <!-- مودال لوحة الأرباح -->
+    <div id="profitDashboardModal" class="modal fixed inset-0 bg-black/80 hidden items-center justify-center z-[110] p-4">
+        <div class="bg-gray-800 w-full max-w-6xl h-[90vh] rounded-2xl flex flex-col overflow-hidden">
+            <div class="flex justify-between items-center p-4 border-b border-gray-700">
+                <h3 class="text-xl font-bold flex items-center gap-2"><i class="fas fa-chart-pie text-emerald-400 ml-2"></i>لوحة الأرباح التفصيلية</h3>
+                <button onclick="closeProfitDashboard()" class="text-gray-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div class="flex-1 bg-white"><iframe id="profitFrame" src="" class="w-full h-full border-0"></iframe></div>
+            <div class="p-3 border-t border-gray-700 flex justify-end"><button onclick="closeProfitDashboard()" class="bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-sm">إغلاق</button></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
